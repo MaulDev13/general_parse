@@ -210,23 +210,23 @@ const ParseRenderer = (function () {
     style.textContent = `
       .pe-tree { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 13px; line-height: 1.6; }
       .pe-meta { margin-bottom: 10px; }
-      .pe-warn { color: #a15c00; }
+      .pe-warn { color: var(--warning); }
       .pe-node { margin-left: 12px; }
-      .pe-summary { cursor: pointer; color: #444; }
-      .pe-summary:hover { color: #000; }
-      .pe-children { margin-left: 4px; border-left: 1px dashed #ccc; padding-left: 10px; }
+      .pe-summary { cursor: pointer; color: var(--text-body); }
+      .pe-summary:hover { color: var(--text-title); }
+      .pe-children { margin-left: 4px; border-left: 1px dashed var(--border-hover); padding-left: 10px; }
       .pe-row { display: flex; gap: 6px; align-items: baseline; }
-      .pe-index { color: #999; min-width: 62px; flex-shrink: 0; }
-      .pe-null { color: #bbb; font-style: italic; }
-      .pe-nullrun { color: #bbb; font-style: italic; padding: 2px 0; }
-      .pe-value.pe-string { color: #0a6b2d; }
-      .pe-value.pe-number { color: #1b5fbd; }
-      .pe-value.pe-boolean { color: #a0522d; }
+      .pe-index { color: var(--text-meta); min-width: 62px; flex-shrink: 0; }
+      .pe-null { color: var(--text-meta); opacity: .6; font-style: italic; }
+      .pe-nullrun { color: var(--text-meta); opacity: .6; font-style: italic; padding: 2px 0; }
+      .pe-value.pe-string { color: var(--success); }
+      .pe-value.pe-number { color: var(--primary-active); }
+      .pe-value.pe-boolean { color: var(--warning); }
       .pe-leaf-wrap { display: inline-flex; align-items: center; gap: 3px; }
       .pe-linkable { cursor: pointer; border-bottom: 1px dotted currentColor; }
-      .pe-badge { font-size: 10px; color: #fff; background: #888; border-radius: 8px; padding: 0 5px; }
-      .pe-link-active { background: #fff2a8 !important; outline: 1px solid #e0c200; border-radius: 2px; }
-      .pe-raw { white-space: pre-wrap; word-break: break-all; color: #a00; }
+      .pe-badge { font-size: 10px; color: var(--text-invert); background: var(--text-meta); border-radius: var(--radius-full); padding: 0 5px; }
+      .pe-link-active { background: var(--primary-highlight) !important; outline: 1px solid var(--primary); border-radius: 2px; }
+      .pe-raw { white-space: pre-wrap; word-break: break-all; color: var(--danger); }
     `;
     document.head.appendChild(style);
   }

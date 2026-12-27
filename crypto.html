@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto</title>
+
+    <!-- shared-ui (vendored from https://github.com/MaulDev13/shared-ui) -->
+    <script>try{var t=localStorage.getItem("shared-ui-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <link rel="stylesheet" href="vendor/shared-ui/shared-ui.min.css">
+    <script src="vendor/shared-ui/shared-ui.js" defer></script>
+    <script src="js/common.js" defer></script>
+
+    <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+
+    <nav class="navbar card">
+        <div class="nav-group">
+            <a class="nav-btn" href="index.html">Parser</a>
+            <div class="nav-dropdown">
+                <button class="nav-btn nav-dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                    Tools <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#encoding">Encoding</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#jwt">JWT</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#protobuf">Protobuf</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#convert">Konverter format</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#timestamp">Timestamp</a>
+                    <span class="nav-dropdown-sep" role="separator"></span>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#regex">Regex</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#diff">Text diff</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#harcurl">curl / HAR</a>
+                </div>
+            </div>
+            <div class="nav-dropdown">
+                <button class="nav-btn nav-dropdown-toggle is-active" type="button" aria-haspopup="true" aria-expanded="false">
+                    Crypto <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#encrypt">Encrypt / Decrypt</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#hash">Hash / HMAC</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#file">Hash file</a>
+                    <span class="nav-dropdown-sep" role="separator"></span>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#generator">Generator</a>
+                </div>
+            </div>
+            <div class="nav-dropdown">
+                <button class="nav-btn nav-dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                    Palette <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <button class="nav-btn nav-dropdown-item" type="button" role="menuitem" data-palette-set="teal" aria-pressed="true">Teal (default)</button>
+                    <button class="nav-btn nav-dropdown-item" type="button" role="menuitem" data-palette-set="ocean" aria-pressed="false">Ocean</button>
+                    <button class="nav-btn nav-dropdown-item" type="button" role="menuitem" data-palette-set="rose" aria-pressed="false">Rose</button>
+                </div>
+            </div>
+            <button class="nav-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+                <span class="theme-toggle-icon" data-theme-icon></span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="container container--wide page-stack">
+
+        <section class="card">
+            <div class="row" id="cryptoPicker">
+                <button class="button button--secondary" type="button" data-tool="encrypt">Encrypt / Decrypt</button>
+                <button class="button button--secondary" type="button" data-tool="hash">Hash / HMAC</button>
+                <button class="button button--secondary" type="button" data-tool="file">Hash file</button>
+                <button class="button button--secondary" type="button" data-tool="generator">Generator</button>
+            </div>
+        </section>
+
+        <!-- ENCRYPT / DECRYPT -->
+        <section class="card hidden" data-panel="encrypt">
+            <h2>Encrypt / Decrypt</h2>
+            <p class="text-meta">
+                Semua algoritma adalah AEAD: menjaga kerahasiaan sekaligus mendeteksi data yang diubah.
+                Kunci diturunkan dari password (PBKDF2-SHA256, 310.000 iterasi); salt dan nonce acak
+                dibuat tiap enkripsi. Hasil berupa Base64 yang memuat penanda algoritma, jadi Decrypt
+                tidak perlu tahu algoritmanya.
+            </p>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="encAlgo">Algoritma (untuk Encrypt)</label>
+                    <select id="encAlgo" class="select"></select>
+                    <p id="encHint" class="text-meta"></p>
+                </div>
+                <div class="field">
+                    <label for="encPassword">Password</label>
+                    <input id="encPassword" class="input" type="password" autocomplete="off" placeholder="Password">
+                </div>
+            </div>
+
+            <div class="form-grid form-grid--wide">
+                <div class="field">
+                    <label for="encInput">Input (teks biasa untuk Encrypt, Base64 untuk Decrypt)</label>
+                    <textarea id="encInput" class="textarea" rows="8"></textarea>
+                </div>
+                <div class="field">
+                    <label for="encOutput">Hasil</label>
+                    <textarea id="encOutput" class="textarea" rows="8" readonly placeholder="Hasil akan muncul di sini..."></textarea>
+                </div>
+            </div>
+
+            <div class="row">
+                <button id="encryptButton" class="button button--primary" type="button">Encrypt</button>
+                <button id="decryptButton" class="button button--secondary" type="button">Decrypt</button>
+                <button id="swapButton" class="button button--ghost" type="button">Pindahkan hasil ke input</button>
+                <button id="copyEnc" class="button button--secondary" type="button">Copy hasil</button>
+                <button id="clearEnc" class="button button--danger" type="button">Clear</button>
+            </div>
+            <div id="encStatus" class="alert hidden" role="status"></div>
+
+            <h3>Perbandingan algoritma</h3>
+            <p class="text-meta">Klik baris untuk memilih algoritma.</p>
+            <div class="table-wrapper">
+                <table id="cipherTable" class="table is-compact">
+                    <thead>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Key size</th>
+                            <th>Mode / Type</th>
+                            <th>Main characteristics</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- HASH / HMAC -->
+        <section class="card hidden" data-panel="hash">
+            <h2>Hash / HMAC</h2>
+            <p class="text-meta">
+                Hash bersifat satu arah (tidak bisa didekripsi). Isi kunci untuk menghitung HMAC.
+                Isi "hash yang diharapkan" untuk mengecek cocok atau tidak.
+            </p>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="hashAlgo">Algoritma</label>
+                    <select id="hashAlgo" class="select"></select>
+                    <p id="hashHint" class="text-meta"></p>
+                </div>
+                <div class="field">
+                    <label for="hashKey">Kunci HMAC (opsional)</label>
+                    <input id="hashKey" class="input" type="password" autocomplete="off" placeholder="Kosongkan untuk hash biasa">
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="hashExpected">Hash yang diharapkan (opsional)</label>
+                <input id="hashExpected" class="input" placeholder="Tempel hash, Hex atau Base64" spellcheck="false" autocomplete="off">
+            </div>
+
+            <div class="form-grid form-grid--wide">
+                <div class="field">
+                    <label for="hashInput">Input (teks)</label>
+                    <textarea id="hashInput" class="textarea" rows="6"></textarea>
+                </div>
+                <div class="field">
+                    <label for="hashOutput">Hasil (Hex)</label>
+                    <textarea id="hashOutput" class="textarea" rows="6" readonly placeholder="Hasil akan muncul di sini..."></textarea>
+                </div>
+            </div>
+
+            <div class="row">
+                <button id="hashButton" class="button button--primary" type="button">Hash</button>
+                <button id="copyHash" class="button button--secondary" type="button">Copy hasil</button>
+                <button id="clearHash" class="button button--danger" type="button">Clear</button>
+            </div>
+            <div id="hashStatus" class="alert hidden" role="status"></div>
+
+            <h3>Perbandingan algoritma</h3>
+            <p class="text-meta">Klik baris untuk memilih algoritma.</p>
+            <div class="table-wrapper">
+                <table id="hashTable" class="table is-compact">
+                    <thead>
+                        <tr>
+                            <th>Algoritma</th>
+                            <th>Output</th>
+                            <th>Keluarga</th>
+                            <th>Status</th>
+                            <th>Karakteristik utama</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- HASH FILE -->
+        <section class="card hidden" data-panel="file">
+            <h2>Hash file</h2>
+            <p class="text-meta">File dibaca di browser ini per potongan 4 MB dan tidak diunggah.</p>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="fhAlgo">Algoritma</label>
+                    <select id="fhAlgo" class="select"></select>
+                </div>
+                <div class="field">
+                    <label for="fhExpected">Hash yang diharapkan (opsional)</label>
+                    <input id="fhExpected" class="input" placeholder="Hex atau Base64" spellcheck="false" autocomplete="off">
+                </div>
+            </div>
+
+            <div id="fhDrop" class="output-box drop-zone" tabindex="0" role="button" aria-label="Pilih file">
+                Jatuhkan file di sini, atau klik untuk memilih
+            </div>
+            <input id="fhFile" type="file" class="hidden">
+
+            <div class="field">
+                <label for="fhOutput">Hasil (Hex)</label>
+                <textarea id="fhOutput" class="textarea" rows="2" readonly placeholder="Hasil hash file..."></textarea>
+            </div>
+            <div class="row">
+                <button id="fhCopy" class="button button--secondary" type="button">Copy hasil</button>
+                <button id="fhRecheck" class="button button--ghost" type="button">Cek ulang dengan hash yang diharapkan</button>
+            </div>
+            <div id="fhStatus" class="alert hidden" role="status"></div>
+        </section>
+
+        <!-- GENERATOR -->
+        <section class="card hidden" data-panel="generator">
+            <h2>Generator</h2>
+            <p class="text-meta">
+                Memakai pembangkit acak aman dari browser (<code>crypto.getRandomValues</code>).
+                Hasil tidak dikirim ke mana pun.
+            </p>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="genType">Jenis</label>
+                    <select id="genType" class="select">
+                        <option value="password">Password acak</option>
+                        <option value="uuid">UUID v4</option>
+                        <option value="key">Kunci acak</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="genCount">Jumlah</label>
+                    <input id="genCount" class="input" type="number" min="1" max="50" value="1">
+                </div>
+            </div>
+
+            <div id="genPwOpts">
+                <div class="field">
+                    <label for="genLength">Panjang password</label>
+                    <input id="genLength" class="input" type="number" min="1" max="512" value="20">
+                </div>
+                <div class="row checks">
+                    <label><input type="checkbox" data-charset="lower" checked> a-z</label>
+                    <label><input type="checkbox" data-charset="upper" checked> A-Z</label>
+                    <label><input type="checkbox" data-charset="digits" checked> 0-9</label>
+                    <label><input type="checkbox" data-charset="symbols" checked> Simbol</label>
+                </div>
+            </div>
+
+            <div id="genKeyOpts" class="form-grid hidden">
+                <div class="field">
+                    <label for="genBytes">Panjang kunci (byte)</label>
+                    <input id="genBytes" class="input" type="number" min="1" max="4096" value="32">
+                </div>
+                <div class="field">
+                    <label for="genFormat">Format</label>
+                    <select id="genFormat" class="select">
+                        <option value="hex">Hex</option>
+                        <option value="base64">Base64</option>
+                        <option value="base64url">Base64URL</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <button id="genButton" class="button button--primary" type="button">Generate</button>
+                <button id="genCopy" class="button button--secondary" type="button">Copy</button>
+            </div>
+            <div id="genStatus" class="alert hidden" role="status"></div>
+            <div class="field">
+                <label for="genOutput">Hasil</label>
+                <textarea id="genOutput" class="textarea" rows="4" readonly placeholder="Hasil generator..."></textarea>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="vendor/noble/noble.min.js"></script>
+    <script src="js/crypto_engine.js"></script>
+    <script src="js/crypto_page.js"></script>
+</body>
+</html>

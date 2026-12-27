@@ -1,136 +1,132 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+﻿/* App-specific tweaks only. Base look comes from shared-ui. */
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f4f6f9;
-    color: #333;
-}
-
-.container {
-    width: 90%;
-    max-width: 900px;
-    margin: 40px auto;
-}
-
-.header {
-    margin-bottom: 20px;
-}
-
-.header h1 {
-    font-size: 32px;
-    font-weight: 700;
-    color: #222;
-}
-
-.card {
-    background: #fff;
-    border-radius: 10px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.card h2 {
-    margin-bottom: 15px;
-    font-size: 18px;
-    color: #444;
-}
-
-.button-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-button {
-    border: none;
-    border-radius: 6px;
-    padding: 10px 18px;
-    font-size: 15px;
-    cursor: pointer;
-    transition: 0.2s ease;
-    background: #e0e0e0;
-    color: #333;
-}
-
-button:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-}
-
-button:active {
-    transform: translateY(0);
-}
-
-.primary-button {
-    width: 100%;
-    background: #1976d2;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-.primary-button:hover {
-    background: #1565c0;
-}
-
-#loadSample1 {
-    background: #4caf50;
-    color: white;
-}
-
-#loadSample2 {
-    background: #ff9800;
-    color: white;
-}
-
-#clearData {
-    background: #f44336;
-    color: white;
-}
-
-textarea {
+.textarea {
     width: 100%;
     min-height: 220px;
     resize: vertical;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 15px;
     font-family: Consolas, Monaco, monospace;
-    line-height: 1.5;
-    outline: none;
-    transition: 0.2s;
-    background: #fafafa;
 }
 
-textarea:focus {
-    border-color: #1976d2;
-    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
-    background: #fff;
+/* Tools page */
+
+.output-box {
+    padding: var(--space-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    color: var(--text-body);
+    font-family: Consolas, Monaco, monospace;
+    font-size: var(--text-sm);
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 2.5rem;
+    overflow-x: auto;
 }
 
-@media (max-width: 600px) {
+.output-box mark {
+    background: var(--primary-highlight);
+    color: inherit;
+    outline: 1px solid var(--primary);
+    border-radius: 2px;
+}
 
-    .container {
-        width: 95%;
-        margin: 20px auto;
-    }
+.diff-box {
+    padding: 0;
+    white-space: normal;
+}
 
-    .button-group {
-        flex-direction: column;
-    }
+.diff-line {
+    display: flex;
+    gap: var(--space-sm);
+    padding: 0 var(--space-md);
+    white-space: pre-wrap;
+}
 
-    .button-group button {
-        width: 100%;
-    }
+.diff-no {
+    flex: 0 0 5.5rem;
+    color: var(--text-meta);
+    user-select: none;
+}
 
-    textarea {
-        min-height: 180px;
-    }
+.diff-sign {
+    flex: 0 0 1ch;
+    user-select: none;
+}
 
+.diff-add { background: color-mix(in srgb, var(--success) 18%, transparent); }
+.diff-del { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+
+.drop-zone {
+    cursor: pointer;
+    text-align: center;
+    padding: var(--space-2xl) var(--space-md);
+    border-style: dashed;
+    margin-bottom: var(--space-md);
+}
+
+.drop-zone.is-dragover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+#toolPicker button[aria-pressed="true"] {
+    cursor: default;
+}
+
+input[type="checkbox"] {
+    margin-right: var(--space-xs);
+}
+
+/* Layout helpers */
+
+.container--wide {
+    max-width: 75rem;
+}
+
+/* Fields side by side; each column is at least 18rem wide, then they stack. */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+}
+
+.form-grid > .field {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.form-grid--wide {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
+/* Space between a card's blocks (buttons, alerts, tables) */
+.card > .row,
+.card > .alert,
+.card > .table-wrapper,
+.card > .output-box {
+    margin-bottom: var(--space-md);
+}
+
+.card > :last-child {
+    margin-bottom: 0;
+}
+
+.card > h2 {
+    margin-bottom: var(--space-sm);
+}
+
+.card > p.text-meta {
+    margin-bottom: var(--space-md);
+}
+
+.card > label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+}
+
+.checks {
+    gap: var(--space-md);
 }

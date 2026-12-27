@@ -1,66 +1,124 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Parser</title>
 
+    <!-- shared-ui (vendored from https://github.com/MaulDev13/shared-ui) -->
+    <script>try{var t=localStorage.getItem("shared-ui-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <link rel="stylesheet" href="vendor/shared-ui/shared-ui.min.css">
+    <script src="vendor/shared-ui/shared-ui.js" defer></script>
+    <script src="js/common.js" defer></script>
+
     <link rel="stylesheet" href="style/style.css">
 </head>
 <body>
 
-    <div class="container">
-
-        <header class="header">
-            <h1>Parser</h1>
-        </header>
-
-        <!-- Action Card -->
-        <div class="card">
-            <div class="button-group">
-                <button id="loadSample1">Load Sample 1</button>
-                <button id="loadSample2">Load Sample 2</button>
-                <button id="clearData">Clear</button>
+    <nav class="navbar card">
+        <div class="nav-group">
+            <a class="nav-btn is-active" href="index.html" aria-current="page">Parser</a>
+            <div class="nav-dropdown">
+                <button class="nav-btn nav-dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                    Tools <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#encoding">Encoding</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#jwt">JWT</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#protobuf">Protobuf</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#convert">Konverter format</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#timestamp">Timestamp</a>
+                    <span class="nav-dropdown-sep" role="separator"></span>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#regex">Regex</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#diff">Text diff</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#harcurl">curl / HAR</a>
+                </div>
             </div>
-        </div>
-
-        <!-- Input Card -->
-        <div class="card">
-            <h2>Input</h2>
-            <textarea
-                id="inputText"
-                placeholder="Masukkan teks di sini..."
-                rows="12"
-            ></textarea>
-        </div>
-
-        <!-- Parse Card -->
-        <div class="card">
-            <button id="parseButton" class="primary-button">
-                Parse
+            <div class="nav-dropdown">
+                <button class="nav-btn nav-dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                    Crypto <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#encrypt">Encrypt / Decrypt</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#hash">Hash / HMAC</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#file">Hash file</a>
+                    <span class="nav-dropdown-sep" role="separator"></span>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#generator">Generator</a>
+                </div>
+            </div>
+            <div class="nav-dropdown">
+                <button class="nav-btn nav-dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                    Palette <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <button class="nav-btn nav-dropdown-item" type="button" role="menuitem" data-palette-set="teal" aria-pressed="true">Teal (default)</button>
+                    <button class="nav-btn nav-dropdown-item" type="button" role="menuitem" data-palette-set="ocean" aria-pressed="false">Ocean</button>
+                    <button class="nav-btn nav-dropdown-item" type="button" role="menuitem" data-palette-set="rose" aria-pressed="false">Rose</button>
+                </div>
+            </div>
+            <button class="nav-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+                <span class="theme-toggle-icon" data-theme-icon></span>
             </button>
         </div>
+    </nav>
+
+    <main class="container page-stack">
+
+        <!-- Action Card -->
+        <section class="card">
+            <div class="row">
+                <button id="loadSample1" class="button button--primary" type="button">Sample 1 (batchexecute)</button>
+                <button id="loadSample2" class="button button--secondary" type="button">Sample 2 (JSON)</button>
+                <button id="loadSample3" class="button button--secondary" type="button">Sample 3 (terpotong)</button>
+                <button id="clearData" class="button button--danger" type="button">Clear</button>
+            </div>
+        </section>
+
+        <!-- Input Card -->
+        <section class="card">
+            <h2>Input</h2>
+            <div class="field">
+                <textarea
+                    id="inputText"
+                    class="textarea"
+                    placeholder="Masukkan teks di sini..."
+                    rows="12"
+                ></textarea>
+            </div>
+            <button id="parseButton" class="button button--primary" type="button">Parse</button>
+        </section>
 
         <!-- Result Card (readable, interactive tree) -->
-        <div class="card">
+        <section class="card">
             <h2>Result (interaktif)</h2>
             <div id="resultTree"></div>
-        </div>
+        </section>
 
         <!-- Result Card (raw JSON, for copy/paste or debugging) -->
-        <div class="card">
+        <section class="card">
             <h2>Result (raw JSON)</h2>
-            <textarea
-                id="resultText"
-                placeholder="Hasil parse akan muncul di sini..."
-                rows="12"
-            ></textarea>
-            <div class="button-group">
-                <button id="downloadJson">Download JSON</button>
+            <div class="field">
+                <label for="outputMode">Format output</label>
+                <select id="outputMode" class="select">
+                    <option value="clean">Bersih (JSON rapi, string JSON sudah diuraikan)</option>
+                    <option value="annotated">Beranotasi (dengan path &amp; tipe)</option>
+                </select>
             </div>
-        </div>
+            <div class="field">
+                <textarea
+                    id="resultText"
+                    class="textarea"
+                    placeholder="Hasil parse akan muncul di sini..."
+                    rows="12"
+                ></textarea>
+            </div>
+            <div class="row">
+                <button id="copyJson" class="button button--secondary" type="button">Copy</button>
+                <button id="downloadJson" class="button button--secondary" type="button">Download JSON</button>
+            </div>
+        </section>
 
-    </div>
+    </main>
 
     <script src="js/parse_engine.js"></script>
     <script src="js/render_tree.js"></script>

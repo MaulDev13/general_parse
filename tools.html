@@ -1,0 +1,393 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools</title>
+
+    <!-- shared-ui (vendored from https://github.com/MaulDev13/shared-ui) -->
+    <script>try{var t=localStorage.getItem("shared-ui-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <link rel="stylesheet" href="vendor/shared-ui/shared-ui.min.css">
+    <script src="vendor/shared-ui/shared-ui.js" defer></script>
+    <script src="js/common.js" defer></script>
+
+    <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+
+    <nav class="navbar card">
+        <div class="nav-group">
+            <a class="nav-btn" href="index.html">Parser</a>
+            <div class="nav-dropdown">
+                <button class="nav-btn nav-dropdown-toggle is-active" type="button" aria-haspopup="true" aria-expanded="false">
+                    Tools <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#encoding">Encoding</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#jwt">JWT</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#protobuf">Protobuf</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#convert">Konverter format</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#timestamp">Timestamp</a>
+                    <span class="nav-dropdown-sep" role="separator"></span>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#regex">Regex</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#diff">Text diff</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="tools.html#harcurl">curl / HAR</a>
+                </div>
+            </div>
+            <div class="nav-dropdown">
+                <button class="nav-btn nav-dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                    Crypto <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#encrypt">Encrypt / Decrypt</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#hash">Hash / HMAC</a>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#file">Hash file</a>
+                    <span class="nav-dropdown-sep" role="separator"></span>
+                    <a class="nav-btn nav-dropdown-item" role="menuitem" href="crypto.html#generator">Generator</a>
+                </div>
+            </div>
+            <div class="nav-dropdown">
+                <button class="nav-btn nav-dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                    Palette <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <button class="nav-btn nav-dropdown-item" type="button" role="menuitem" data-palette-set="teal" aria-pressed="true">Teal (default)</button>
+                    <button class="nav-btn nav-dropdown-item" type="button" role="menuitem" data-palette-set="ocean" aria-pressed="false">Ocean</button>
+                    <button class="nav-btn nav-dropdown-item" type="button" role="menuitem" data-palette-set="rose" aria-pressed="false">Rose</button>
+                </div>
+            </div>
+            <button class="nav-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+                <span class="theme-toggle-icon" data-theme-icon></span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="container container--wide page-stack">
+
+        <section class="card">
+            <div class="row" id="toolPicker">
+                <button class="button button--secondary" type="button" data-tool="encoding">Encoding</button>
+                <button class="button button--secondary" type="button" data-tool="jwt">JWT</button>
+                <button class="button button--secondary" type="button" data-tool="protobuf">Protobuf</button>
+                <button class="button button--secondary" type="button" data-tool="convert">Konverter</button>
+                <button class="button button--secondary" type="button" data-tool="timestamp">Timestamp</button>
+                <button class="button button--secondary" type="button" data-tool="regex">Regex</button>
+                <button class="button button--secondary" type="button" data-tool="diff">Text diff</button>
+                <button class="button button--secondary" type="button" data-tool="harcurl">curl / HAR</button>
+            </div>
+        </section>
+
+        <!-- ENCODING -->
+        <section class="card hidden" data-panel="encoding">
+            <h2>Encoding</h2>
+            <p class="text-meta">Base64, Base64URL, Hex, URL, dan HTML entity. Teks diproses sebagai UTF-8.</p>
+            <div class="field">
+                <label for="encFormat">Format</label>
+                <select id="encFormat" class="select"></select>
+            </div>
+            <div class="field">
+                <label for="encInput">Input</label>
+                <textarea id="encInput" class="textarea" rows="6"></textarea>
+            </div>
+            <div class="row">
+                <button id="encEncode" class="button button--primary" type="button">Encode</button>
+                <button id="encDecode" class="button button--secondary" type="button">Decode</button>
+                <button id="encSwap" class="button button--ghost" type="button">Pindahkan hasil ke input</button>
+                <button id="encClear" class="button button--danger" type="button">Clear</button>
+            </div>
+            <div id="encStatus" class="alert hidden" role="status"></div>
+            <div class="field">
+                <label for="encOutput">Hasil</label>
+                <textarea id="encOutput" class="textarea" rows="6" readonly></textarea>
+            </div>
+            <div class="row"><button id="encCopy" class="button button--secondary" type="button">Copy</button></div>
+        </section>
+
+        <!-- JWT -->
+        <section class="card hidden" data-panel="jwt">
+            <h2>JWT decoder</h2>
+            <p class="text-meta">
+                Decode saja: isi token bisa dibaca siapa pun dan tidak membuktikan token asli.
+                Tanda tangan HS256/HS384/HS512 bisa dicek bila Anda mengisi secret.
+                Token diproses di browser ini.
+            </p>
+            <div class="field">
+                <label for="jwtInput">Token</label>
+                <textarea id="jwtInput" class="textarea" rows="5" placeholder="eyJhbGciOi..."></textarea>
+            </div>
+            <div class="field">
+                <label for="jwtSecret">Secret HMAC (opsional)</label>
+                <input id="jwtSecret" class="input" type="password" autocomplete="off">
+            </div>
+            <div class="row">
+                <button id="jwtSample" class="button button--ghost" type="button">Contoh token</button>
+                <button id="jwtClear" class="button button--danger" type="button">Clear</button>
+            </div>
+            <div id="jwtStatus" class="alert hidden" role="status"></div>
+            <div id="jwtSig" class="alert hidden" role="status"></div>
+            <div class="field">
+                <label for="jwtHeader">Header</label>
+                <textarea id="jwtHeader" class="textarea" rows="4" readonly></textarea>
+            </div>
+            <div class="field">
+                <label for="jwtPayload">Payload</label>
+                <textarea id="jwtPayload" class="textarea" rows="8" readonly></textarea>
+            </div>
+            <div class="table-wrapper hidden" id="jwtClaimsWrap">
+                <table class="table is-compact">
+                    <thead><tr><th>Klaim waktu</th><th>Nilai</th><th>Tanggal (UTC)</th><th>Relatif</th></tr></thead>
+                    <tbody id="jwtClaims"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PROTOBUF -->
+        <section class="card hidden" data-panel="protobuf">
+            <h2>Protobuf tanpa skema</h2>
+            <p class="text-meta">
+                Membaca byte protobuf menjadi field bernomor, seperti <code>protoc --decode_raw</code>.
+                Tanpa skema, tipe hanyalah tebakan: teks yang bisa dibaca ditampilkan sebagai string,
+                dan nilai varint ditampilkan dalam beberapa tafsiran (unsigned, int64, zigzag).
+            </p>
+            <div class="field">
+                <label for="pbFormat">Format input</label>
+                <select id="pbFormat" class="select">
+                    <option value="auto">Otomatis (Hex atau Base64)</option>
+                    <option value="hex">Hex</option>
+                    <option value="base64">Base64 / Base64URL</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="pbInput">Input</label>
+                <textarea id="pbInput" class="textarea" rows="5" placeholder="0a 07 74 65 73 74 69 6e 67 10 96 01"></textarea>
+            </div>
+            <div class="row">
+                <button id="pbDecode" class="button button--primary" type="button">Decode</button>
+                <button id="pbSample" class="button button--ghost" type="button">Contoh</button>
+                <button id="pbClear" class="button button--danger" type="button">Clear</button>
+            </div>
+            <div id="pbStatus" class="alert hidden" role="status"></div>
+            <div class="field">
+                <label for="pbText">Field</label>
+                <textarea id="pbText" class="textarea" rows="10" readonly></textarea>
+            </div>
+            <div class="field">
+                <label for="pbJson">JSON</label>
+                <textarea id="pbJson" class="textarea" rows="8" readonly></textarea>
+            </div>
+            <div class="row">
+                <button id="pbCopy" class="button button--secondary" type="button">Copy JSON</button>
+                <button id="pbToParser" class="button button--primary" type="button">Kirim JSON ke Parser</button>
+            </div>
+        </section>
+
+        <!-- CONVERT -->
+        <section class="card hidden" data-panel="convert">
+            <h2>Konverter format</h2>
+            <p class="text-meta">
+                JSON, CSV, YAML, XML, dan query string. CSV memakai baris pertama sebagai header.
+                Di XML, atribut menjadi <code>@nama</code> dan teks bersama atribut menjadi <code>#text</code>.
+            </p>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="cvFrom">Dari</label>
+                    <select id="cvFrom" class="select"></select>
+                </div>
+                <div class="field">
+                    <label for="cvTo">Ke</label>
+                    <select id="cvTo" class="select"></select>
+                </div>
+            </div>
+            <div class="field">
+                <label for="cvInput">Input</label>
+                <textarea id="cvInput" class="textarea" rows="8"></textarea>
+            </div>
+            <div class="field">
+                <label><input id="cvInfer" type="checkbox" checked> Ubah teks seperti 42 / true menjadi angka / boolean (untuk CSV, XML, query)</label>
+            </div>
+            <div class="row">
+                <button id="cvConvert" class="button button--primary" type="button">Convert</button>
+                <button id="cvSwap" class="button button--ghost" type="button">Tukar arah</button>
+                <button id="cvClear" class="button button--danger" type="button">Clear</button>
+            </div>
+            <div id="cvStatus" class="alert hidden" role="status"></div>
+            <div class="field">
+                <label for="cvOutput">Hasil</label>
+                <textarea id="cvOutput" class="textarea" rows="8" readonly></textarea>
+            </div>
+            <div class="row">
+                <button id="cvCopy" class="button button--secondary" type="button">Copy</button>
+                <button id="cvToParser" class="button button--secondary" type="button">Kirim ke Parser</button>
+            </div>
+        </section>
+
+        <!-- TIMESTAMP -->
+        <section class="card hidden" data-panel="timestamp">
+            <h2>Timestamp</h2>
+            <p class="text-meta">
+                Unix detik, milidetik, mikrodetik, atau nanodetik ke tanggal, dan sebaliknya.
+                Satuan dideteksi dari jumlah digit. Tanggal tanpa zona waktu dibaca sebagai waktu lokal browser.
+                Tanggal di sini hanya akurat sampai milidetik.
+            </p>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="tsInput">Timestamp</label>
+                    <input id="tsInput" class="input" placeholder="1712345678">
+                </div>
+                <div class="field">
+                    <label for="tsUnit">Satuan</label>
+                    <select id="tsUnit" class="select">
+                        <option value="auto">Otomatis</option>
+                        <option value="s">Detik</option>
+                        <option value="ms">Milidetik</option>
+                        <option value="us">Mikrodetik</option>
+                        <option value="ns">Nanodetik</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="tsZone">Zona waktu tambahan</label>
+                    <select id="tsZone" class="select"></select>
+                </div>
+            </div>
+            <div class="row">
+                <button id="tsConvert" class="button button--primary" type="button">Convert</button>
+                <button id="tsNow" class="button button--secondary" type="button">Sekarang</button>
+            </div>
+            <div class="field">
+                <label for="tsDate">Atau tanggal (ISO 8601)</label>
+                <input id="tsDate" class="input" placeholder="2024-04-05T19:34:38+07:00">
+            </div>
+            <div class="row">
+                <button id="tsFromDate" class="button button--secondary" type="button">Tanggal ke Unix</button>
+            </div>
+            <div id="tsStatus" class="alert hidden" role="status"></div>
+            <div class="table-wrapper">
+                <table class="table is-compact">
+                    <thead><tr><th>Keterangan</th><th>Nilai</th></tr></thead>
+                    <tbody id="tsTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- REGEX -->
+        <section class="card hidden" data-panel="regex">
+            <h2>Regex tester</h2>
+            <p class="text-meta">
+                Memakai mesin regex JavaScript di browser. Pola yang sangat rumit bisa membuat tab macet
+                (catastrophic backtracking); muat ulang halaman bila itu terjadi.
+            </p>
+            <div class="field">
+                <label for="rxPattern">Pola</label>
+                <input id="rxPattern" class="input" placeholder="(\d{4})-(\d{2})-(\d{2})" spellcheck="false">
+            </div>
+            <div class="row checks">
+                <label><input type="checkbox" data-flag="g" checked> g (semua)</label>
+                <label><input type="checkbox" data-flag="i"> i (abaikan huruf besar)</label>
+                <label><input type="checkbox" data-flag="m"> m (multiline)</label>
+                <label><input type="checkbox" data-flag="s"> s (dot = newline)</label>
+                <label><input type="checkbox" data-flag="u"> u (unicode)</label>
+            </div>
+            <div class="field">
+                <label for="rxText">Teks uji</label>
+                <textarea id="rxText" class="textarea" rows="6"></textarea>
+            </div>
+            <div id="rxStatus" class="alert hidden" role="status"></div>
+            <label for="rxHighlight">Hasil sorotan</label>
+            <pre id="rxHighlight" class="output-box"></pre>
+            <div class="table-wrapper hidden" id="rxMatchesWrap">
+                <table class="table is-compact">
+                    <thead><tr><th>#</th><th>Posisi</th><th>Cocok</th><th>Grup</th></tr></thead>
+                    <tbody id="rxMatches"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- DIFF -->
+        <section class="card hidden" data-panel="diff">
+            <h2>Text diff</h2>
+            <p class="text-meta">Perbandingan per baris.</p>
+            <div class="form-grid form-grid--wide">
+                <div class="field">
+                    <label for="dfA">Teks asli</label>
+                    <textarea id="dfA" class="textarea" rows="14"></textarea>
+                </div>
+                <div class="field">
+                    <label for="dfB">Teks baru</label>
+                    <textarea id="dfB" class="textarea" rows="14"></textarea>
+                </div>
+            </div>
+            <div class="row checks">
+                <label><input id="dfWs" type="checkbox"> Abaikan spasi</label>
+                <label><input id="dfCase" type="checkbox"> Abaikan huruf besar/kecil</label>
+                <label><input id="dfOnly" type="checkbox"> Hanya tampilkan perbedaan</label>
+            </div>
+            <div class="row">
+                <button id="dfCompare" class="button button--primary" type="button">Bandingkan</button>
+                <button id="dfSwap" class="button button--ghost" type="button">Tukar</button>
+                <button id="dfClear" class="button button--danger" type="button">Clear</button>
+            </div>
+            <div id="dfStatus" class="alert hidden" role="status"></div>
+            <div id="dfOut" class="output-box diff-box"></div>
+        </section>
+
+        <!-- CURL / HAR -->
+        <section class="card hidden" data-panel="harcurl">
+            <h2>curl / HAR</h2>
+            <p class="text-meta">
+                Tempel perintah <code>curl</code> (contoh: "Copy as cURL" dari DevTools) atau isi file HAR.
+                Tidak ada permintaan yang dikirim. Body bisa langsung dikirim ke Parser.
+            </p>
+            <div class="field">
+                <label for="hcInput">Input</label>
+                <textarea id="hcInput" class="textarea" rows="8" placeholder="curl 'https://...' -H '...'  atau isi file .har"></textarea>
+            </div>
+            <div class="row">
+                <input id="hcFile" type="file" accept=".har,.json,.txt" class="hidden">
+                <button id="hcPick" class="button button--secondary" type="button">Buka file HAR</button>
+                <button id="hcAnalyze" class="button button--primary" type="button">Analisis</button>
+                <button id="hcClear" class="button button--danger" type="button">Clear</button>
+            </div>
+            <div id="hcStatus" class="alert hidden" role="status"></div>
+            <div id="hcHarControls" class="hidden">
+                <div class="field">
+                    <label for="hcEntry">Request</label>
+                    <select id="hcEntry" class="select"></select>
+                </div>
+                <div class="field">
+                    <label for="hcWhich">Body</label>
+                    <select id="hcWhich" class="select">
+                        <option value="response">Response</option>
+                        <option value="request">Request</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrapper hidden" id="hcInfoWrap">
+                <table class="table is-compact">
+                    <thead><tr><th>Bagian</th><th>Nilai</th></tr></thead>
+                    <tbody id="hcInfo"></tbody>
+                </table>
+            </div>
+            <div class="field">
+                <label for="hcBody">Body</label>
+                <textarea id="hcBody" class="textarea" rows="10" readonly></textarea>
+            </div>
+            <div class="row">
+                <button id="hcCopy" class="button button--secondary" type="button">Copy body</button>
+                <button id="hcToParser" class="button button--primary" type="button">Kirim body ke Parser</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="vendor/noble/noble.min.js"></script>
+    <script src="vendor/js-yaml/js-yaml.min.js"></script>
+    <script src="js/tools/encoding.js"></script>
+    <script src="js/tools/timestamp.js"></script>
+    <script src="js/tools/jwt.js"></script>
+    <script src="js/tools/protobuf.js"></script>
+    <script src="js/tools/convert.js"></script>
+    <script src="js/tools/diff.js"></script>
+    <script src="js/tools/harcurl.js"></script>
+    <script src="js/tools_page.js"></script>
+</body>
+</html>

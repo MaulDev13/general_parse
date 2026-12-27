@@ -361,8 +361,40 @@ const ParseEngine = (function () {
     };
   }
 
+  // ---------------------------------------------------------------------
+  // Clean output: strips annotation and returns plain, beautifiable JSON
+  // with every embedded JSON string already expanded in place.
+  // ---------------------------------------------------------------------
+
+  function nodeToPlain(node) {
+    if (!node) return null;
+    switch (node.kind) {
+      case "value": return node.value;
+      case "encoded": return nodeToPlain(node.decoded);
+      case "array": return Object.keys(node.items).map((k) => nodeToPlain(node.items[k]));
+      case "object": {
+        const out = {};
+        for (const k of Object.keys(node.fields)) out[k] = nodeToPlain(node.fields[k]);
+        return out;
+      }
+      default: return null;
+    }
+  }
+
+  // Accepts a parse() result (or a bare annotated node).
+  function toPlain(result) {
+    if (!result) return null;
+    if (result.kind) return nodeToPlain(result);
+    if (result.chunks) {
+      return result.chunks.map((c) => (c.data ? nodeToPlain(c.data) : c.rawPreview || null));
+    }
+    if (result.data) return nodeToPlain(result.data);
+    return result.rawPreview || null;
+  }
+
   return {
     parse,
+    toPlain,
     annotate,
     tryJSON,
     attemptRepair,
