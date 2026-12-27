@@ -1,12 +1,26 @@
 ﻿<!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme-key="theme">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tools</title>
 
     <!-- shared-ui (vendored from https://github.com/MaulDev13/shared-ui) -->
-    <script>try{var t=localStorage.getItem("shared-ui-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <!-- Apply saved theme and palette before paint (same keys as the other MaulDev sites, so they stay linked) -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem("theme");
+                if (t === "dark" || t === "light") {
+                    document.documentElement.setAttribute("data-theme", t);
+                }
+                var p = localStorage.getItem("palette");
+                if (p === "ocean" || p === "rose") {
+                    document.documentElement.setAttribute("data-palette", p);
+                }
+            } catch (e) { /* ignore */ }
+        })();
+    </script>
     <link rel="stylesheet" href="vendor/shared-ui/shared-ui.min.css">
     <script src="vendor/shared-ui/shared-ui.js" defer></script>
     <script src="js/common.js" defer></script>
