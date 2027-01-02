@@ -34,3 +34,25 @@ Work in progress / personal reverse-engineering tool — not an official API cli
 ---
 
 Built with the help of [Claude](https://claude.ai) (Anthropic).
+
+## Pages
+
+| Page | What it is |
+|---|---|
+| `index.html` | Parser (described above) |
+| `tools.html` | Encoding, JWT, Protobuf without a schema, format converter, timestamp, regex, text diff, curl / HAR. Deep links: `tools.html#diff`. |
+| `crypto.html` | Encrypt / decrypt (7 AEAD ciphers), hash / HMAC, file hash, generator. Deep links: `crypto.html#hash`. |
+
+Everything runs in the browser. Libraries in `vendor/`: `noble` (ciphers and hashes) and `js-yaml`.
+
+## UI kit (shared-ui)
+
+The look comes from [shared-ui](https://github.com/MaulDev13/shared-ui), copied into `vendor/shared-ui/`. Do not edit those files. To update, run this in the project folder:
+
+```
+npx github:MaulDev13/shared-ui#main
+```
+
+Replace `main` with another branch if needed. The command overwrites `vendor/shared-ui/` and the shared-ui block in `AGENTS.md`. Then hard-refresh the browser (Ctrl+F5).
+
+Site-only CSS is in `style/style.css`, loaded after the kit, and uses the kit's tokens only (no hex colors). The theme and palette are saved under the `theme` and `palette` keys in `localStorage`, the same keys as the other MaulDev sites, so they stay in sync on the same origin.

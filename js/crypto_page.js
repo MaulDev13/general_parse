@@ -3,7 +3,7 @@
 
   const $ = (id) => document.getElementById(id);
 
-  const STATUS_TAG = { "Aman": "tag--success", "Legacy": "tag--warning", "Rusak": "tag--danger" };
+  const STATUS_BADGE = { "Aman": "badge--success", "Legacy": "badge--warning", "Rusak": "badge--danger" };
   const PANELS = ["encrypt", "hash", "file", "generator"];
 
   // ---------------------------------------------------------------------
@@ -16,19 +16,26 @@
     el.className = "alert" + (kind ? " alert--" + kind : "");
   }
 
-  async function copyText(text, statusEl) {
+  // Short notice that does not move the layout (shared-ui toast).
+  function toast(message, type) {
+    if (window.SharedUI && SharedUI.toast) SharedUI.toast(message, { type: type || "info" });
+  }
+
+  async function copyText(text) {
     if (!text) return;
+    let ok = false;
     try {
       await navigator.clipboard.writeText(text);
-      status(statusEl, "Disalin ke clipboard.", "success");
+      ok = true;
     } catch (e) {
       const ta = document.createElement("textarea");
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand("copy");
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
       ta.remove();
     }
+    toast(ok ? "Disalin ke clipboard." : "Gagal menyalin. Salin manual dari kotak hasil.", ok ? "success" : "danger");
   }
 
   function cell(text) {
@@ -51,22 +58,28 @@
   // Panel switching (#hash)
   // ---------------------------------------------------------------------
 
+  // shared-ui's [data-tabs] script switches the panels (mouse and keyboard).
+  // This code only connects the tabs to the URL hash, so the navbar links
+  // and reloads open the right panel.
+  function panelFromHash() {
+    const h = location.hash.slice(1);
+    return PANELS.includes(h) ? h : "encrypt";
+  }
+
   function showPanel() {
-    const id = PANELS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "encrypt";
-    document.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== id));
-    document.querySelectorAll("#cryptoPicker [data-tool]").forEach((b) => {
-      const active = b.dataset.tool === id;
-      b.classList.toggle("button--primary", active);
-      b.classList.toggle("button--secondary", !active);
-      b.setAttribute("aria-pressed", active ? "true" : "false");
-    });
+    const id = panelFromHash();
+    const tab = $("tab-" + id);
+    if (tab && tab.getAttribute("aria-selected") !== "true") tab.click();
     document.title = "Crypto: " + id;
   }
 
-  $("cryptoPicker").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-tool]");
-    if (b) location.hash = b.dataset.tool;
-  });
+  new MutationObserver(() => {
+    const sel = document.querySelector('#cryptoPicker [aria-selected="true"]');
+    if (!sel) return;
+    if (location.hash.slice(1) !== sel.dataset.tool) history.replaceState(null, "", "#" + sel.dataset.tool);
+    document.title = "Crypto: " + sel.dataset.tool;
+  }).observe($("cryptoPicker"), { attributes: true, attributeFilter: ["aria-selected"], subtree: true });
+
   window.addEventListener("hashchange", showPanel);
 
   // ---------------------------------------------------------------------
@@ -141,7 +154,7 @@
     status($("encStatus"), "");
   });
 
-  $("copyEnc").addEventListener("click", () => copyText($("encOutput").value, $("encStatus")));
+  $("copyEnc").addEventListener("click", () => copyText($("encOutput").value));
 
   encAlgo.addEventListener("change", () => { encHint(); highlightRows("#cipherTable tbody", encAlgo.value); });
 
@@ -167,7 +180,7 @@
       tr.dataset.algo = h.id;
       const st = document.createElement("td");
       const tag = document.createElement("span");
-      tag.className = "tag " + (STATUS_TAG[h.status] || "");
+      tag.className = "badge " + (STATUS_BADGE[h.status] || "badge--neutral");
       tag.textContent = h.status;
       st.appendChild(tag);
       tr.append(cell(h.name), cell(h.bits + "-bit"), cell(h.family), st, cell(h.traits));
@@ -200,7 +213,7 @@
     status($("hashStatus"), "");
   });
 
-  $("copyHash").addEventListener("click", () => copyText($("hashOutput").value, $("hashStatus")));
+  $("copyHash").addEventListener("click", () => copyText($("hashOutput").value));
 
   hashAlgo.addEventListener("change", () => { hashHint(); highlightRows("#hashTable tbody", hashAlgo.value); });
 
@@ -291,7 +304,7 @@
     if (!fhOutput.value) { status(fhStatus, "Pilih file dulu.", "warning"); return; }
     if (!fhCompare()) status(fhStatus, "Isi hash yang diharapkan dulu.", "warning");
   });
-  $("fhCopy").addEventListener("click", () => copyText(fhOutput.value, fhStatus));
+  $("fhCopy").addEventListener("click", () => copyText(fhOutput.value));
 
   // ---------------------------------------------------------------------
   // Generator
@@ -328,7 +341,7 @@
     }
   });
 
-  $("genCopy").addEventListener("click", () => copyText(genOutput.value, $("genStatus")));
+  $("genCopy").addEventListener("click", () => copyText(genOutput.value));
 
   // ---------------------------------------------------------------------
   // Init
@@ -340,5 +353,6 @@
   hashHint();
   highlightRows("#cipherTable tbody", encAlgo.value);
   highlightRows("#hashTable tbody", hashAlgo.value);
-  showPanel();
+  // The kit script is deferred, so wait until it is ready before clicking a tab.
+  document.addEventListener("DOMContentLoaded", showPanel);
 })();

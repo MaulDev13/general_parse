@@ -79,20 +79,22 @@
     <main class="container container--wide page-stack">
 
         <section class="card">
-            <div class="row" id="toolPicker">
-                <button class="button button--secondary" type="button" data-tool="encoding">Encoding</button>
-                <button class="button button--secondary" type="button" data-tool="jwt">JWT</button>
-                <button class="button button--secondary" type="button" data-tool="protobuf">Protobuf</button>
-                <button class="button button--secondary" type="button" data-tool="convert">Konverter</button>
-                <button class="button button--secondary" type="button" data-tool="timestamp">Timestamp</button>
-                <button class="button button--secondary" type="button" data-tool="regex">Regex</button>
-                <button class="button button--secondary" type="button" data-tool="diff">Text diff</button>
-                <button class="button button--secondary" type="button" data-tool="harcurl">curl / HAR</button>
+            <div class="tabs tabs--pills" data-tabs id="toolPicker">
+                <div class="tabs__list" role="tablist" aria-label="Alat">
+                    <button class="tabs__tab" role="tab" id="tab-encoding" aria-controls="panel-encoding" aria-selected="true" type="button" data-tool="encoding">Encoding</button>
+                    <button class="tabs__tab" role="tab" id="tab-jwt" aria-controls="panel-jwt" aria-selected="false" tabindex="-1" type="button" data-tool="jwt">JWT</button>
+                    <button class="tabs__tab" role="tab" id="tab-protobuf" aria-controls="panel-protobuf" aria-selected="false" tabindex="-1" type="button" data-tool="protobuf">Protobuf</button>
+                    <button class="tabs__tab" role="tab" id="tab-convert" aria-controls="panel-convert" aria-selected="false" tabindex="-1" type="button" data-tool="convert">Konverter</button>
+                    <button class="tabs__tab" role="tab" id="tab-timestamp" aria-controls="panel-timestamp" aria-selected="false" tabindex="-1" type="button" data-tool="timestamp">Timestamp</button>
+                    <button class="tabs__tab" role="tab" id="tab-regex" aria-controls="panel-regex" aria-selected="false" tabindex="-1" type="button" data-tool="regex">Regex</button>
+                    <button class="tabs__tab" role="tab" id="tab-diff" aria-controls="panel-diff" aria-selected="false" tabindex="-1" type="button" data-tool="diff">Text diff</button>
+                    <button class="tabs__tab" role="tab" id="tab-harcurl" aria-controls="panel-harcurl" aria-selected="false" tabindex="-1" type="button" data-tool="harcurl">curl / HAR</button>
+                </div>
             </div>
         </section>
 
         <!-- ENCODING -->
-        <section class="card hidden" data-panel="encoding">
+        <section class="card" id="panel-encoding" role="tabpanel" aria-labelledby="tab-encoding" data-panel="encoding">
             <h2>Encoding</h2>
             <p class="text-meta">Base64, Base64URL, Hex, URL, dan HTML entity. Teks diproses sebagai UTF-8.</p>
             <div class="field">
@@ -118,7 +120,7 @@
         </section>
 
         <!-- JWT -->
-        <section class="card hidden" data-panel="jwt">
+        <section class="card hidden" id="panel-jwt" role="tabpanel" aria-labelledby="tab-jwt" data-panel="jwt">
             <h2>JWT decoder</h2>
             <p class="text-meta">
                 Decode saja: isi token bisa dibaca siapa pun dan tidak membuktikan token asli.
@@ -156,7 +158,7 @@
         </section>
 
         <!-- PROTOBUF -->
-        <section class="card hidden" data-panel="protobuf">
+        <section class="card hidden" id="panel-protobuf" role="tabpanel" aria-labelledby="tab-protobuf" data-panel="protobuf">
             <h2>Protobuf tanpa skema</h2>
             <p class="text-meta">
                 Membaca byte protobuf menjadi field bernomor, seperti <code>protoc --decode_raw</code>.
@@ -196,13 +198,13 @@
         </section>
 
         <!-- CONVERT -->
-        <section class="card hidden" data-panel="convert">
+        <section class="card hidden" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert" data-panel="convert">
             <h2>Konverter format</h2>
             <p class="text-meta">
                 JSON, CSV, YAML, XML, dan query string. CSV memakai baris pertama sebagai header.
                 Di XML, atribut menjadi <code>@nama</code> dan teks bersama atribut menjadi <code>#text</code>.
             </p>
-            <div class="form-grid">
+            <div class="form-row form-row--2">
                 <div class="field">
                     <label for="cvFrom">Dari</label>
                     <select id="cvFrom" class="select"></select>
@@ -216,8 +218,8 @@
                 <label for="cvInput">Input</label>
                 <textarea id="cvInput" class="textarea" rows="8"></textarea>
             </div>
-            <div class="field">
-                <label><input id="cvInfer" type="checkbox" checked> Ubah teks seperti 42 / true menjadi angka / boolean (untuk CSV, XML, query)</label>
+            <div class="check-group">
+                <label class="check"><input id="cvInfer" type="checkbox" checked> Ubah teks seperti 42 / true menjadi angka / boolean (untuk CSV, XML, query)</label>
             </div>
             <div class="row">
                 <button id="cvConvert" class="button button--primary" type="button">Convert</button>
@@ -236,14 +238,14 @@
         </section>
 
         <!-- TIMESTAMP -->
-        <section class="card hidden" data-panel="timestamp">
+        <section class="card hidden" id="panel-timestamp" role="tabpanel" aria-labelledby="tab-timestamp" data-panel="timestamp">
             <h2>Timestamp</h2>
             <p class="text-meta">
                 Unix detik, milidetik, mikrodetik, atau nanodetik ke tanggal, dan sebaliknya.
                 Satuan dideteksi dari jumlah digit. Tanggal tanpa zona waktu dibaca sebagai waktu lokal browser.
                 Tanggal di sini hanya akurat sampai milidetik.
             </p>
-            <div class="form-grid">
+            <div class="form-row form-row--3">
                 <div class="field">
                     <label for="tsInput">Timestamp</label>
                     <input id="tsInput" class="input" placeholder="1712345678">
@@ -284,7 +286,7 @@
         </section>
 
         <!-- REGEX -->
-        <section class="card hidden" data-panel="regex">
+        <section class="card hidden" id="panel-regex" role="tabpanel" aria-labelledby="tab-regex" data-panel="regex">
             <h2>Regex tester</h2>
             <p class="text-meta">
                 Memakai mesin regex JavaScript di browser. Pola yang sangat rumit bisa membuat tab macet
@@ -294,12 +296,12 @@
                 <label for="rxPattern">Pola</label>
                 <input id="rxPattern" class="input" placeholder="(\d{4})-(\d{2})-(\d{2})" spellcheck="false">
             </div>
-            <div class="row checks">
-                <label><input type="checkbox" data-flag="g" checked> g (semua)</label>
-                <label><input type="checkbox" data-flag="i"> i (abaikan huruf besar)</label>
-                <label><input type="checkbox" data-flag="m"> m (multiline)</label>
-                <label><input type="checkbox" data-flag="s"> s (dot = newline)</label>
-                <label><input type="checkbox" data-flag="u"> u (unicode)</label>
+            <div class="check-group check-group--inline">
+                <label class="check"><input type="checkbox" data-flag="g" checked> g (semua)</label>
+                <label class="check"><input type="checkbox" data-flag="i"> i (abaikan huruf besar)</label>
+                <label class="check"><input type="checkbox" data-flag="m"> m (multiline)</label>
+                <label class="check"><input type="checkbox" data-flag="s"> s (dot = newline)</label>
+                <label class="check"><input type="checkbox" data-flag="u"> u (unicode)</label>
             </div>
             <div class="field">
                 <label for="rxText">Teks uji</label>
@@ -317,10 +319,10 @@
         </section>
 
         <!-- DIFF -->
-        <section class="card hidden" data-panel="diff">
+        <section class="card hidden" id="panel-diff" role="tabpanel" aria-labelledby="tab-diff" data-panel="diff">
             <h2>Text diff</h2>
             <p class="text-meta">Perbandingan per baris.</p>
-            <div class="form-grid form-grid--wide">
+            <div class="form-row form-row--2">
                 <div class="field">
                     <label for="dfA">Teks asli</label>
                     <textarea id="dfA" class="textarea" rows="14"></textarea>
@@ -330,10 +332,10 @@
                     <textarea id="dfB" class="textarea" rows="14"></textarea>
                 </div>
             </div>
-            <div class="row checks">
-                <label><input id="dfWs" type="checkbox"> Abaikan spasi</label>
-                <label><input id="dfCase" type="checkbox"> Abaikan huruf besar/kecil</label>
-                <label><input id="dfOnly" type="checkbox"> Hanya tampilkan perbedaan</label>
+            <div class="check-group check-group--inline">
+                <label class="check"><input id="dfWs" type="checkbox"> Abaikan spasi</label>
+                <label class="check"><input id="dfCase" type="checkbox"> Abaikan huruf besar/kecil</label>
+                <label class="check"><input id="dfOnly" type="checkbox"> Hanya tampilkan perbedaan</label>
             </div>
             <div class="row">
                 <button id="dfCompare" class="button button--primary" type="button">Bandingkan</button>
@@ -345,7 +347,7 @@
         </section>
 
         <!-- CURL / HAR -->
-        <section class="card hidden" data-panel="harcurl">
+        <section class="card hidden" id="panel-harcurl" role="tabpanel" aria-labelledby="tab-harcurl" data-panel="harcurl">
             <h2>curl / HAR</h2>
             <p class="text-meta">
                 Tempel perintah <code>curl</code> (contoh: "Copy as cURL" dari DevTools) atau isi file HAR.

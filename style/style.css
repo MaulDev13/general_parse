@@ -1,13 +1,52 @@
-﻿/* App-specific tweaks only. Base look comes from shared-ui. */
+﻿/* Site-only CSS, loaded after shared-ui. Colors, spacing, radius and shadows
+   come from shared-ui tokens; layout uses its classes (.form-row, .check,
+   .tabs, .badge, ...). Only what the kit has no class for lives here. */
 
-.textarea {
-    width: 100%;
-    min-height: 220px;
-    resize: vertical;
+/* Monospace for code-like fields. The kit has no mono token yet. */
+.textarea,
+.output-box {
     font-family: Consolas, Monaco, monospace;
 }
 
-/* Tools page */
+/* Wider page than .container, for side-by-side editors (diff, encrypt) */
+.container--wide {
+    max-width: 75rem;
+}
+
+/* Space between a card's blocks (buttons, alerts, tables) */
+.card > .row,
+.card > .alert,
+.card > .table-wrapper,
+.card > .output-box,
+.card > .check-group {
+    margin-bottom: var(--space-md);
+}
+
+.card > :last-child {
+    margin-bottom: 0;
+}
+
+.card > h2 {
+    margin-bottom: var(--space-sm);
+}
+
+.card > p.text-meta {
+    margin-bottom: var(--space-md);
+}
+
+.card > label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+}
+
+/* Tool / crypto picker: a tab bar that sits alone in its card */
+.tabs > .tabs__list {
+    margin-bottom: 0;
+}
+
+/* Text output: regex highlights, diff, drop zone */
 
 .output-box {
     padding: var(--space-md);
@@ -15,7 +54,6 @@
     border-radius: var(--radius-sm);
     background: var(--surface-soft);
     color: var(--text-body);
-    font-family: Consolas, Monaco, monospace;
     font-size: var(--text-sm);
     white-space: pre-wrap;
     word-break: break-word;
@@ -27,7 +65,7 @@
     background: var(--primary-highlight);
     color: inherit;
     outline: 1px solid var(--primary);
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
 }
 
 .diff-box {
@@ -67,66 +105,4 @@
 .drop-zone.is-dragover {
     border-color: var(--primary);
     background: var(--primary-soft);
-}
-
-#toolPicker button[aria-pressed="true"] {
-    cursor: default;
-}
-
-input[type="checkbox"] {
-    margin-right: var(--space-xs);
-}
-
-/* Layout helpers */
-
-.container--wide {
-    max-width: 75rem;
-}
-
-/* Fields side by side; each column is at least 18rem wide, then they stack. */
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-md);
-    margin-bottom: var(--space-md);
-}
-
-.form-grid > .field {
-    margin-bottom: 0;
-    min-width: 0;
-}
-
-.form-grid--wide {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-}
-
-/* Space between a card's blocks (buttons, alerts, tables) */
-.card > .row,
-.card > .alert,
-.card > .table-wrapper,
-.card > .output-box {
-    margin-bottom: var(--space-md);
-}
-
-.card > :last-child {
-    margin-bottom: 0;
-}
-
-.card > h2 {
-    margin-bottom: var(--space-sm);
-}
-
-.card > p.text-meta {
-    margin-bottom: var(--space-md);
-}
-
-.card > label {
-    display: block;
-    margin-bottom: var(--space-xs);
-    font-size: var(--text-sm);
-    font-weight: var(--font-medium);
-}
-
-.checks {
-    gap: var(--space-md);
 }

@@ -1,4 +1,4 @@
-const input = document.getElementById("inputText");
+﻿const input = document.getElementById("inputText");
 const result = document.getElementById("resultText");
 const resultTree = document.getElementById("resultTree");
 const outputMode = document.getElementById("outputMode");
@@ -93,18 +93,26 @@ function renderOutput() {
 
 outputMode.addEventListener("change", renderOutput);
 
+// Short notice that does not move the layout (shared-ui toast).
+function toast(message, type) {
+    if (window.SharedUI && SharedUI.toast) SharedUI.toast(message, { type: type || "info" });
+}
+
 document.getElementById("copyJson").addEventListener("click", async () => {
     const text = result.value.trim();
     if (!text) {
-        alert("Belum ada hasil parse untuk disalin.");
+        toast("Belum ada hasil parse untuk disalin.", "warning");
         return;
     }
+    let ok = false;
     try {
         await navigator.clipboard.writeText(text);
+        ok = true;
     } catch (e) {
         result.select();
-        document.execCommand("copy");
+        try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
     }
+    toast(ok ? "Disalin ke clipboard." : "Gagal menyalin. Salin manual dari kotak hasil.", ok ? "success" : "danger");
 });
 
 document.getElementById("downloadJson").addEventListener("click", () => {
@@ -112,7 +120,7 @@ document.getElementById("downloadJson").addEventListener("click", () => {
     const text = result.value.trim();
 
     if (!text) {
-        alert("Belum ada hasil parse untuk diunduh.");
+        toast("Belum ada hasil parse untuk diunduh.", "warning");
         return;
     }
 

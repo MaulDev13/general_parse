@@ -1,4 +1,4 @@
-// UI wiring for tools.html. The logic lives in js/tools/*.js.
+﻿// UI wiring for tools.html. The logic lives in js/tools/*.js.
 (function () {
 
   const $ = (id) => document.getElementById(id);
@@ -13,19 +13,26 @@
     el.className = "alert" + (kind ? " alert--" + kind : "");
   }
 
-  async function copyText(text, statusEl) {
+  // Short notice that does not move the layout (shared-ui toast).
+  function toast(message, type) {
+    if (window.SharedUI && SharedUI.toast) SharedUI.toast(message, { type: type || "info" });
+  }
+
+  async function copyText(text) {
     if (!text) return;
+    let ok = false;
     try {
       await navigator.clipboard.writeText(text);
-      if (statusEl) status(statusEl, "Disalin ke clipboard.", "success");
+      ok = true;
     } catch (e) {
       const ta = document.createElement("textarea");
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand("copy");
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
       ta.remove();
     }
+    toast(ok ? "Disalin ke clipboard." : "Gagal menyalin. Salin manual dari kotak hasil.", ok ? "success" : "danger");
   }
 
   // Hands text to the Parser page, which reads it on load.
@@ -64,22 +71,28 @@
 
   const TOOLS = ["encoding", "jwt", "protobuf", "convert", "timestamp", "regex", "diff", "harcurl"];
 
+  // shared-ui's [data-tabs] script switches the panels (mouse and keyboard).
+  // This code only connects the tabs to the URL hash, so the navbar links
+  // and reloads open the right tool.
+  function toolFromHash() {
+    const h = location.hash.slice(1);
+    return TOOLS.includes(h) ? h : "encoding";
+  }
+
   function showTool() {
-    const id = TOOLS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "encoding";
-    document.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== id));
-    document.querySelectorAll("#toolPicker [data-tool]").forEach((b) => {
-      const active = b.dataset.tool === id;
-      b.classList.toggle("button--primary", active);
-      b.classList.toggle("button--secondary", !active);
-      b.setAttribute("aria-pressed", active ? "true" : "false");
-    });
+    const id = toolFromHash();
+    const tab = $("tab-" + id);
+    if (tab && tab.getAttribute("aria-selected") !== "true") tab.click();
     document.title = "Tools: " + id;
   }
 
-  $("toolPicker").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-tool]");
-    if (b) location.hash = b.dataset.tool;
-  });
+  new MutationObserver(() => {
+    const sel = document.querySelector('#toolPicker [aria-selected="true"]');
+    if (!sel) return;
+    if (location.hash.slice(1) !== sel.dataset.tool) history.replaceState(null, "", "#" + sel.dataset.tool);
+    document.title = "Tools: " + sel.dataset.tool;
+  }).observe($("toolPicker"), { attributes: true, attributeFilter: ["aria-selected"], subtree: true });
+
   window.addEventListener("hashchange", showTool);
 
   // ---------------------------------------------------------------------
@@ -108,7 +121,7 @@
   $("encClear").addEventListener("click", () => {
     $("encInput").value = ""; $("encOutput").value = ""; status($("encStatus"), "");
   });
-  $("encCopy").addEventListener("click", () => copyText($("encOutput").value, $("encStatus")));
+  $("encCopy").addEventListener("click", () => copyText($("encOutput").value));
 
   // ---------------------------------------------------------------------
   // JWT
@@ -191,7 +204,7 @@
   $("pbClear").addEventListener("click", () => {
     $("pbInput").value = ""; $("pbText").value = ""; $("pbJson").value = ""; status($("pbStatus"), "");
   });
-  $("pbCopy").addEventListener("click", () => copyText($("pbJson").value, $("pbStatus")));
+  $("pbCopy").addEventListener("click", () => copyText($("pbJson").value));
   $("pbToParser").addEventListener("click", () => sendToParser($("pbJson").value, $("pbStatus")));
 
   // ---------------------------------------------------------------------
@@ -222,7 +235,7 @@
   $("cvClear").addEventListener("click", () => {
     $("cvInput").value = ""; $("cvOutput").value = ""; status($("cvStatus"), "");
   });
-  $("cvCopy").addEventListener("click", () => copyText($("cvOutput").value, $("cvStatus")));
+  $("cvCopy").addEventListener("click", () => copyText($("cvOutput").value));
   $("cvToParser").addEventListener("click", () => {
     // Parser reads text, so always send JSON when possible.
     const st = $("cvStatus");
@@ -486,9 +499,10 @@
   $("hcClear").addEventListener("click", () => {
     $("hcInput").value = ""; hcResetOutput(); status($("hcStatus"), "");
   });
-  $("hcCopy").addEventListener("click", () => copyText($("hcBody").value, $("hcStatus")));
+  $("hcCopy").addEventListener("click", () => copyText($("hcBody").value));
   $("hcToParser").addEventListener("click", () => sendToParser($("hcBody").value, $("hcStatus")));
 
   // ---------------------------------------------------------------------
-  showTool();
+  // The kit script is deferred, so wait until it is ready before clicking a tab.
+  document.addEventListener("DOMContentLoaded", showTool);
 })();

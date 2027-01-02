@@ -79,16 +79,18 @@
     <main class="container container--wide page-stack">
 
         <section class="card">
-            <div class="row" id="cryptoPicker">
-                <button class="button button--secondary" type="button" data-tool="encrypt">Encrypt / Decrypt</button>
-                <button class="button button--secondary" type="button" data-tool="hash">Hash / HMAC</button>
-                <button class="button button--secondary" type="button" data-tool="file">Hash file</button>
-                <button class="button button--secondary" type="button" data-tool="generator">Generator</button>
+            <div class="tabs tabs--pills" data-tabs id="cryptoPicker">
+                <div class="tabs__list" role="tablist" aria-label="Fitur crypto">
+                    <button class="tabs__tab" role="tab" id="tab-encrypt" aria-controls="panel-encrypt" aria-selected="true" type="button" data-tool="encrypt">Encrypt / Decrypt</button>
+                    <button class="tabs__tab" role="tab" id="tab-hash" aria-controls="panel-hash" aria-selected="false" tabindex="-1" type="button" data-tool="hash">Hash / HMAC</button>
+                    <button class="tabs__tab" role="tab" id="tab-file" aria-controls="panel-file" aria-selected="false" tabindex="-1" type="button" data-tool="file">Hash file</button>
+                    <button class="tabs__tab" role="tab" id="tab-generator" aria-controls="panel-generator" aria-selected="false" tabindex="-1" type="button" data-tool="generator">Generator</button>
+                </div>
             </div>
         </section>
 
         <!-- ENCRYPT / DECRYPT -->
-        <section class="card hidden" data-panel="encrypt">
+        <section class="card" id="panel-encrypt" role="tabpanel" aria-labelledby="tab-encrypt" data-panel="encrypt">
             <h2>Encrypt / Decrypt</h2>
             <p class="text-meta">
                 Semua algoritma adalah AEAD: menjaga kerahasiaan sekaligus mendeteksi data yang diubah.
@@ -97,7 +99,7 @@
                 tidak perlu tahu algoritmanya.
             </p>
 
-            <div class="form-grid">
+            <div class="form-row form-row--2">
                 <div class="field">
                     <label for="encAlgo">Algoritma (untuk Encrypt)</label>
                     <select id="encAlgo" class="select"></select>
@@ -109,7 +111,7 @@
                 </div>
             </div>
 
-            <div class="form-grid form-grid--wide">
+            <div class="form-row form-row--2">
                 <div class="field">
                     <label for="encInput">Input (teks biasa untuk Encrypt, Base64 untuk Decrypt)</label>
                     <textarea id="encInput" class="textarea" rows="8"></textarea>
@@ -147,14 +149,14 @@
         </section>
 
         <!-- HASH / HMAC -->
-        <section class="card hidden" data-panel="hash">
+        <section class="card hidden" id="panel-hash" role="tabpanel" aria-labelledby="tab-hash" data-panel="hash">
             <h2>Hash / HMAC</h2>
             <p class="text-meta">
                 Hash bersifat satu arah (tidak bisa didekripsi). Isi kunci untuk menghitung HMAC.
                 Isi "hash yang diharapkan" untuk mengecek cocok atau tidak.
             </p>
 
-            <div class="form-grid">
+            <div class="form-row form-row--2">
                 <div class="field">
                     <label for="hashAlgo">Algoritma</label>
                     <select id="hashAlgo" class="select"></select>
@@ -171,7 +173,7 @@
                 <input id="hashExpected" class="input" placeholder="Tempel hash, Hex atau Base64" spellcheck="false" autocomplete="off">
             </div>
 
-            <div class="form-grid form-grid--wide">
+            <div class="form-row form-row--2">
                 <div class="field">
                     <label for="hashInput">Input (teks)</label>
                     <textarea id="hashInput" class="textarea" rows="6"></textarea>
@@ -208,11 +210,11 @@
         </section>
 
         <!-- HASH FILE -->
-        <section class="card hidden" data-panel="file">
+        <section class="card hidden" id="panel-file" role="tabpanel" aria-labelledby="tab-file" data-panel="file">
             <h2>Hash file</h2>
             <p class="text-meta">File dibaca di browser ini per potongan 4 MB dan tidak diunggah.</p>
 
-            <div class="form-grid">
+            <div class="form-row form-row--2">
                 <div class="field">
                     <label for="fhAlgo">Algoritma</label>
                     <select id="fhAlgo" class="select"></select>
@@ -240,14 +242,14 @@
         </section>
 
         <!-- GENERATOR -->
-        <section class="card hidden" data-panel="generator">
+        <section class="card hidden" id="panel-generator" role="tabpanel" aria-labelledby="tab-generator" data-panel="generator">
             <h2>Generator</h2>
             <p class="text-meta">
                 Memakai pembangkit acak aman dari browser (<code>crypto.getRandomValues</code>).
                 Hasil tidak dikirim ke mana pun.
             </p>
 
-            <div class="form-grid">
+            <div class="form-row form-row--2">
                 <div class="field">
                     <label for="genType">Jenis</label>
                     <select id="genType" class="select">
@@ -267,15 +269,15 @@
                     <label for="genLength">Panjang password</label>
                     <input id="genLength" class="input" type="number" min="1" max="512" value="20">
                 </div>
-                <div class="row checks">
-                    <label><input type="checkbox" data-charset="lower" checked> a-z</label>
-                    <label><input type="checkbox" data-charset="upper" checked> A-Z</label>
-                    <label><input type="checkbox" data-charset="digits" checked> 0-9</label>
-                    <label><input type="checkbox" data-charset="symbols" checked> Simbol</label>
+                <div class="check-group check-group--inline">
+                    <label class="check"><input type="checkbox" data-charset="lower" checked> a-z</label>
+                    <label class="check"><input type="checkbox" data-charset="upper" checked> A-Z</label>
+                    <label class="check"><input type="checkbox" data-charset="digits" checked> 0-9</label>
+                    <label class="check"><input type="checkbox" data-charset="symbols" checked> Simbol</label>
                 </div>
             </div>
 
-            <div id="genKeyOpts" class="form-grid hidden">
+            <div id="genKeyOpts" class="form-row form-row--2 hidden">
                 <div class="field">
                     <label for="genBytes">Panjang kunci (byte)</label>
                     <input id="genBytes" class="input" type="number" min="1" max="4096" value="32">
